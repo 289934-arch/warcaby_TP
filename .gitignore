@@ -8,7 +8,3 @@ target/
 .vscode/
 .DS_Store
 Thumbs.db
-
-# Wewnętrzne pliki robocze (nie wrzucać do repozytorium zaliczeniowego)
-TPLab04.pdf
-PODZIAL_COMMITOW.md
