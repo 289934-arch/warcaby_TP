@@ -3,7 +3,7 @@ package pl.edu.pwr.warcaby.model;
 import java.util.Objects;
 
 /**
- * Reprezentuje figurę warcabową o określonym kolorze i typie.
+ * Reprezentuje figurę warcabową o określonym kolorze i typie (pion lub damka).
  */
 public final class Piece {
     private final PieceColor color;
@@ -18,12 +18,24 @@ public final class Piece {
         return new Piece(color, PieceType.MAN);
     }
 
+    public static Piece king(PieceColor color) {
+        return new Piece(color, PieceType.KING);
+    }
+
     public PieceColor getColor() {
         return color;
     }
 
     public PieceType getType() {
         return type;
+    }
+
+    public boolean isKing() {
+        return type == PieceType.KING;
+    }
+
+    public Piece promote() {
+        return isKing() ? this : king(color);
     }
 
     @Override
