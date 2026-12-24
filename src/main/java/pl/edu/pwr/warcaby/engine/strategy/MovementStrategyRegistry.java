@@ -6,8 +6,7 @@ import java.util.Objects;
 import pl.edu.pwr.warcaby.model.PieceType;
 
 /**
- * Rejestr strategii ruchu przypisanych do typu figury.
- * W Iteracji 2 wystarczy zarejestrować tutaj KingMovementStrategy dla PieceType.KING.
+ * Rejestr strategii ruchu przypisanych do typu figury (MAN oraz KING).
  */
 public class MovementStrategyRegistry {
     private final Map<PieceType, PieceMovementStrategy> strategies;
@@ -15,6 +14,7 @@ public class MovementStrategyRegistry {
     public MovementStrategyRegistry() {
         this.strategies = new EnumMap<>(PieceType.class);
         this.strategies.put(PieceType.MAN, new ManMovementStrategy());
+        this.strategies.put(PieceType.KING, new KingMovementStrategy());
     }
 
     public void register(PieceType type, PieceMovementStrategy strategy) {
