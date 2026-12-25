@@ -5,20 +5,26 @@
 
     <groupId>pl.edu.pwr</groupId>
     <artifactId>warcaby</artifactId>
-    <version>1.0.0</version>
+    <version>2.0.0</version>
     <packaging>jar</packaging>
 
-    <name>Warcaby - Iteracja 1</name>
-    <description>Klasyczne warcaby 8x8 w architekturze klient-serwer (Technologie programowania 2026, Lista 4).</description>
+    <name>Warcaby - Iteracja 2</name>
+    <description>Klasyczne warcaby 8x8 z pełnymi zasadami 1-9, GUI JavaFX i trybem gry z botem (Technologie programowania 2026, Lista 5).</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <maven.compiler.release>17</maven.compiler.release>
+        <javafx.version>21.0.2</javafx.version>
         <junit.version>5.10.2</junit.version>
     </properties>
 
     <dependencies>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -42,6 +48,15 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.2.5</version>
+            </plugin>
+
+            <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>0.0.8</version>
+                <configuration>
+                    <mainClass>pl.edu.pwr.warcaby.client.gui.GuiLauncher</mainClass>
+                </configuration>
             </plugin>
 
             <plugin>
@@ -141,6 +156,20 @@
                         <artifactId>exec-maven-plugin</artifactId>
                         <configuration>
                             <mainClass>pl.edu.pwr.warcaby.client.ClientMain</mainClass>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>gui</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <configuration>
+                            <mainClass>pl.edu.pwr.warcaby.client.gui.GuiLauncher</mainClass>
                         </configuration>
                     </plugin>
                 </plugins>
