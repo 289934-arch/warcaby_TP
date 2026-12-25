@@ -5,15 +5,19 @@ package pl.edu.pwr.warcaby.protocol;
  */
 public enum MessageType {
     // Klient -> Serwer
+    JOIN,
     MOVE,
+    RESIGN,
     QUIT,
 
     // Serwer -> Klient
     WELCOME,
     INFO,
     BOARD,
+    LEGAL_MOVES,
     TURN,
     MOVE_OK,
+    GAME_OVER,
     ERROR,
     OPPONENT_LEFT
 }

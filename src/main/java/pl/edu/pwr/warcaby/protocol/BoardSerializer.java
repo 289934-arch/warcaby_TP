@@ -8,7 +8,7 @@ import pl.edu.pwr.warcaby.model.Position;
 
 /**
  * Serializuje stan planszy 8x8 do 64-znakowego ciągu niezależnego od UI (konsola / JavaFX / Bot).
- * Konwencja: '.' puste pole, 'w' biały pion, 'b' czarny pion (zarezerwowane 'W'/'B' dla damek).
+ * Konwencja: '.' puste pole, 'w' biały pion, 'W' biała damka, 'b' czarny pion, 'B' czarna damka.
  */
 public final class BoardSerializer {
     public static final int EXPECTED_LENGTH = Board.SIZE * Board.SIZE;
@@ -44,10 +44,14 @@ public final class BoardSerializer {
         return grid;
     }
 
-    private static char encodePiece(Optional<Piece> piece) {
-        if (piece.isEmpty()) {
+    private static char encodePiece(Optional<Piece> pieceOpt) {
+        if (pieceOpt.isEmpty()) {
             return '.';
         }
-        return piece.get().getColor() == PieceColor.WHITE ? 'w' : 'b';
+        Piece piece = pieceOpt.get();
+        if (piece.getColor() == PieceColor.WHITE) {
+            return piece.isKing() ? 'W' : 'w';
+        }
+        return piece.isKing() ? 'B' : 'b';
     }
 }
