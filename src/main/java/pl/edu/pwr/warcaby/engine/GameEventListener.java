@@ -7,11 +7,23 @@ import pl.edu.pwr.warcaby.model.Position;
 
 /**
  * Wzorzec Observer — powiadamianie o kluczowych zdarzeniach rozgrywki.
- * Pozwala rozdzielić silnik gry od sieci (Iteracja 1) oraz łatwo podpiąć zapis do bazy danych (Iteracja 3).
+ * Rozdziela silnik gry od warstwy sieciowej (serwer), bota oraz ewentualnego zapisu do bazy danych.
  */
 public interface GameEventListener {
 
     void onGameStarted(Board board, PieceColor currentTurn);
 
-    void onMoveExecuted(PieceColor player, Move move, Position capturedPosition, Board board, PieceColor nextTurn);
+    default void onMoveExecuted(PieceColor player, Move move, Position capturedPosition,
+                                Board board, PieceColor nextTurn) {
+        // Domyślny mostek zachowujący kompatybilność wsteczną z obserwatorami Iteracji 1
+    }
+
+    default void onMoveExecuted(PieceColor player, Move move, MoveResult result,
+                                Board board, PieceColor nextTurn) {
+        onMoveExecuted(player, move, result.getCapturedPosition().orElse(null), board, nextTurn);
+    }
+
+    default void onGameEnded(GameOutcome outcome, Board board) {
+        // Domyślna implementacja dla obserwatorów reagujących wyłącznie na start i ruchy
+    }
 }

@@ -30,7 +30,7 @@ class GameEngineTest {
             }
 
             @Override
-            public void onMoveExecuted(PieceColor player, Move move, Position capturedPosition,
+            public void onMoveExecuted(PieceColor player, Move move, MoveResult result,
                                        Board board, PieceColor nextTurn) {
                 moveEvents.incrementAndGet();
             }
@@ -61,36 +61,38 @@ class GameEngineTest {
     }
 
     @Test
-    void shouldRemoveCapturedPieceAndNotEnforceMandatoryCaptureInIterationOne() {
+    void shouldEnforceMandatoryCaptureAndRemoveCapturedPiece() {
         BoardFactory customFactory = () -> {
             Board board = new Board();
             board.setPiece(new Position(3, 3), Piece.man(PieceColor.WHITE)); // D4
-            board.setPiece(new Position(4, 4), Piece.man(PieceColor.BLACK)); // E5 (możliwe bicie D4-F6)
-            board.setPiece(new Position(2, 0), Piece.man(PieceColor.WHITE)); // A3 (zwykły ruch A3-B4)
+            board.setPiece(new Position(4, 4), Piece.man(PieceColor.BLACK)); // E5 (obowiązkowe bicie D4-F6)
+            board.setPiece(new Position(2, 0), Piece.man(PieceColor.WHITE)); // A3
+            board.setPiece(new Position(6, 0), Piece.man(PieceColor.BLACK)); // A7 (żeby gra trwała po biciu)
             return board;
         };
 
         GameEngine engine = new GameEngine(customFactory, new MovementStrategyRegistry());
         engine.startGame();
 
-        // W Iteracji 1 brak przymusu bicia: Białe mogą wybrać zwykły ruch A3-B4 mimo dostępnego bicia D4-F6
-        MoveResult simpleMove = engine.makeMove(PieceColor.WHITE,
+        // Zasada 6: zwykły ruch A3-B4 zostaje odrzucony, gdy dostępne jest bicie D4-F6
+        MoveResult refusedSimple = engine.makeMove(PieceColor.WHITE,
                 new Move(new Position(2, 0), new Position(3, 1)));
-        assertTrue(simpleMove.isValid());
-        assertFalse(simpleMove.isCapture());
+        assertFalse(refusedSimple.isValid());
+        assertEquals(ErrorCode.MANDATORY_CAPTURE, refusedSimple.getErrorCode().orElseThrow());
 
-        // Czarne mogą zbić D4 w tył/do przodu (E5 -> C3, bicie D4)
-        MoveResult captureMove = engine.makeMove(PieceColor.BLACK,
-                new Move(new Position(4, 4), new Position(2, 2)));
+        // Poprawne obowiązkowe bicie D4-F6 (zbija E5)
+        MoveResult captureMove = engine.makeMove(PieceColor.WHITE,
+                new Move(new Position(3, 3), new Position(5, 5)));
         assertTrue(captureMove.isValid());
         assertTrue(captureMove.isCapture());
-        assertEquals(new Position(3, 3), captureMove.getCapturedPosition().orElseThrow());
-        assertTrue(engine.getBoard().getPiece(new Position(3, 3)).isEmpty());
-        assertEquals(1, engine.getBoard().countPieces(PieceColor.WHITE));
+        assertEquals(new Position(4, 4), captureMove.getCapturedPosition().orElseThrow());
+        assertTrue(engine.getBoard().getPiece(new Position(4, 4)).isEmpty());
+        assertEquals(1, engine.getBoard().countPieces(PieceColor.BLACK));
+        assertEquals(PieceColor.BLACK, engine.getCurrentTurn());
     }
 
     @Test
-    void shouldSupportBackwardCaptureByWhitePiece() {
+    void shouldSupportBackwardCaptureByWhitePieceAndEndGameWhenLastOpponentPieceCaptured() {
         BoardFactory customFactory = () -> {
             Board board = new Board();
             board.setPiece(new Position(4, 4), Piece.man(PieceColor.WHITE)); // E5
@@ -107,6 +109,8 @@ class GameEngineTest {
         assertTrue(backwardCapture.isCapture());
         assertEquals(new Position(3, 3), backwardCapture.getCapturedPosition().orElseThrow());
         assertEquals(0, engine.getBoard().countPieces(PieceColor.BLACK));
-        assertTrue(engine.getBoard().getPiece(new Position(2, 2)).isPresent());
+        assertTrue(engine.isFinished());
+        assertEquals(GameOutcome.win(PieceColor.WHITE, GameEndReason.NO_PIECES_LEFT),
+                engine.getOutcome().orElseThrow());
     }
 }
