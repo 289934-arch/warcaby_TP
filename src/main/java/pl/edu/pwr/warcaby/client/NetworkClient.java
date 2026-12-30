@@ -9,15 +9,17 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import pl.edu.pwr.warcaby.model.PieceColor;
+import pl.edu.pwr.warcaby.protocol.GameMode;
 import pl.edu.pwr.warcaby.protocol.ProtocolCodec;
 import pl.edu.pwr.warcaby.protocol.ProtocolMessage;
 
 /**
  * Warstwa sieciowa klienta TCP. Nasłuchuje komunikatów z serwera w osobnym wątku
- * i deleguje ich obsługę do abstrakcji {@link GameView}.
+ * i deleguje ich obsługę do abstrakcji {@link GameView} (konsola lub JavaFX GUI).
  */
 public class NetworkClient {
     private final GameView view;
+    private final ProtocolMessageDispatcher dispatcher;
     private Socket socket;
     private BufferedReader reader;
     private PrintWriter writer;
@@ -25,6 +27,7 @@ public class NetworkClient {
 
     public NetworkClient(GameView view) {
         this.view = Objects.requireNonNull(view, "Widok gry nie może być null");
+        this.dispatcher = new ProtocolMessageDispatcher(this.view, this::close);
     }
 
     public void connect(String host, int port) throws IOException {
@@ -38,8 +41,20 @@ public class NetworkClient {
         listenerThread.start();
     }
 
+    public void sendJoin(GameMode mode) {
+        send(ProtocolMessage.join(mode));
+    }
+
+    public void sendJoinBot(PieceColor preferredHumanColor) {
+        send(ProtocolMessage.joinBot(preferredHumanColor));
+    }
+
     public void sendMove(String moveNotation) {
         send(ProtocolMessage.move(moveNotation));
+    }
+
+    public void sendResign() {
+        send(ProtocolMessage.resign());
     }
 
     public void sendQuit() {
@@ -82,7 +97,7 @@ public class NetworkClient {
                     break;
                 }
                 if (!line.isBlank()) {
-                    dispatchMessage(line);
+                    dispatcher.dispatch(line);
                 }
             }
             if (connected) {
@@ -94,52 +109,6 @@ public class NetworkClient {
                 connected = false;
                 view.onDisconnected("Utracono połączenie z serwerem: " + ex.getMessage());
             }
-        }
-    }
-
-    private void dispatchMessage(String rawLine) {
-        ProtocolMessage message;
-        try {
-            message = ProtocolCodec.decode(rawLine);
-        } catch (IllegalArgumentException ex) {
-            view.onError("PROTOCOL_ERROR", ex.getMessage());
-            return;
-        }
-
-        String payload = message.getPayload();
-        switch (message.getType()) {
-            case WELCOME -> view.onWelcome(PieceColor.valueOf(payload));
-            case INFO -> view.onInfo(payload);
-            case BOARD -> view.onBoardUpdated(payload);
-            case TURN -> view.onTurnChanged(PieceColor.valueOf(payload));
-            case MOVE_OK -> handleMoveOk(payload);
-            case ERROR -> handleError(payload);
-            case OPPONENT_LEFT -> {
-                view.onOpponentLeft();
-                close();
-            }
-            default -> view.onInfo(rawLine);
-        }
-    }
-
-    private void handleMoveOk(String payload) {
-        String[] parts = payload.split("\\s+");
-        if (parts.length < 2) {
-            view.onInfo("Ruch zaakceptowany: " + payload);
-            return;
-        }
-        PieceColor player = PieceColor.valueOf(parts[0]);
-        String moveNotation = parts[1];
-        String captured = parts.length >= 4 && "CAPTURED".equals(parts[2]) ? parts[3] : null;
-        view.onMoveConfirmed(player, moveNotation, captured);
-    }
-
-    private void handleError(String payload) {
-        int spaceIdx = payload.indexOf(' ');
-        if (spaceIdx < 0) {
-            view.onError(payload, "Błąd ruchu.");
-        } else {
-            view.onError(payload.substring(0, spaceIdx), payload.substring(spaceIdx + 1));
         }
     }
 }

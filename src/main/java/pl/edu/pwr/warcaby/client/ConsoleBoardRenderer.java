@@ -6,7 +6,7 @@ import pl.edu.pwr.warcaby.protocol.BoardSerializer;
 
 /**
  * Formatuje zserializowany stan planszy (64 znaki) do czytelnej reprezentacji tekstowej w konsoli.
- * Oznaczenia: 'w' = biały pion, 'b' = czarny pion, '.' = wolne ciemne pole, ' ' = jasne pole.
+ * Oznaczenia: 'w'/'W' = biały pion/damka, 'b'/'B' = czarny pion/damka, '.' = wolne ciemne pole, ' ' = jasne pole.
  */
 public class ConsoleBoardRenderer {
 
@@ -32,7 +32,7 @@ public class ConsoleBoardRenderer {
         }
         sb.append("  +-----------------+\n");
         sb.append("    A B C D E F G H\n");
-        sb.append("Legenda: w = biały pion, b = czarny pion, . = puste ciemne pole");
+        sb.append("Legenda: w/W = biały pion/damka, b/B = czarny pion/damka, . = puste ciemne pole");
         return sb.toString();
     }
 }
